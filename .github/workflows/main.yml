@@ -15,12 +15,13 @@ jobs:
         crate: [rf-core, rf-archive, rf-shellguard, rf-win, rf-player, rf-nearby, rustdecoder, rf-dialog, rf-app]
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
+      # Pinned: the getrandom crate's own Windows 7 CI uses this nightly. Newer nightlies may have broken the target.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: nightly-2025-09-28
           components: rust-src
       - uses: Swatinem/rust-cache@v2
         with:
           key: win7-${{ matrix.crate }}
       - name: Build ${{ matrix.crate }} for Windows 7
         run: cargo build --release --locked --target x86_64-win7-windows-msvc -Zbuild-std=std,panic_abort -p ${{ matrix.crate }}
-        
