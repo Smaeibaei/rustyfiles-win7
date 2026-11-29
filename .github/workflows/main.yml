@@ -24,4 +24,4 @@ jobs:
         with:
           key: win7-${{ matrix.crate }}
       - name: Build ${{ matrix.crate }} for Windows 7
-        run: cargo build --release --locked --target x86_64-win7-windows-msvc -Zbuild-std=std,panic_abort -p ${{ matrix.crate }}
+        run: cargo build --release --locked --target x86_64-win7-windows-msvc '-Zbuild-std=std,panic_abort' -p ${{ matrix.crate }}
