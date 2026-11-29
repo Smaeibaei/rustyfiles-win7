@@ -1,0 +1,26 @@
+name: Windows 7 probe
+
+# Step 1 of the Windows 7 port: build every crate on its own for the Windows 7 target, so the log shows
+# which crates compile and which don't. Run by hand: Actions > Windows 7 probe > Run workflow.
+# x86_64-win7-windows-msvc is a tier-3 target: no prebuilt std, so it needs nightly and -Zbuild-std.
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [rf-core, rf-archive, rf-shellguard, rf-win, rf-player, rf-nearby, rustdecoder, rf-dialog, rf-app]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: win7-${{ matrix.crate }}
+      - name: Build ${{ matrix.crate }} for Windows 7
+        run: cargo build --release --locked --target x86_64-win7-windows-msvc -Zbuild-std=std,panic_abort -p ${{ matrix.crate }}
+        
